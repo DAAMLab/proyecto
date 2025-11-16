@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encuesta Básica - Bootstrap</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h1 class="h3 mb-3">Encuesta rápida</h1>
+            <p class="text-muted">Gracias por tomar unos minutos para completar esta encuesta. Sus respuestas son confidenciales.</p>
+
+            <form id="surveyForm" novalidate action="guardar.php" method="POST">
+
+              <!-- 1. Nombre -->
+              <div class="mb-3">
+                <label for="name" class="form-label">1. Nombre completo</label>
+                <input type="text" class="form-control" id="name" name="nombre" placeholder="Tu nombre" required>
+                <div class="invalid-feedback">Por favor ingresa tu nombre.</div>
+              </div>
+
+              <!-- 2. Email -->
+              <div class="mb-3">
+                <label for="email" class="form-label">2. Correo electrónico</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="tu@correo.com" required>
+                <div class="invalid-feedback">Por favor ingresa un correo válido.</div>
+              </div>
+
+              <!-- 3. Edad -->
+              <div class="mb-3">
+                <label for="edad" class="form-label">3. Edad</label>
+                <input type="number" class="form-control" id="edad" name="edad" required>
+                <div class="invalid-feedback">Por favor ingresa tu edad.</div>
+              </div>
+
+              <!-- 4. Fecha -->
+              <div class="mb-3">
+                <label for="fecha" class="form-label">4. Fecha</label>
+                <input type="date" class="form-control" id="fecha" name="fecha" required>
+              </div>
+
+              <!-- 5. Género -->
+              <div class="mb-3">
+                <label class="form-label">5. Género</label>
+                <select class="form-select" id="genero" name="genero" required>
+                  <option value="">Selecciona...</option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Femenino">Femenino</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+
+              <!-- 6. Ciudad -->
+              <div class="mb-3">
+                <label for="ciudad" class="form-label">6. Ciudad</label>
+                <input type="text" class="form-control" id="ciudad" name="ciudad" required>
+              </div>
+
+              <!-- 7. Intereses -->
+              <div class="mb-3">
+                <label for="intereses" class="form-label">7. Intereses</label>
+                <input type="text" class="form-control" id="intereses" name="intereses" placeholder="Ejemplo: deportes, música">
+              </div>
+
+              <!-- 8. Frecuencia -->
+              <div class="mb-3">
+                <label class="form-label">8. ¿Con qué frecuencia usas el servicio del internet?</label>
+                <select class="form-select" id="frecuencia" name="frecuencia" required>
+                  <option value="">Selecciona...</option>
+                  <option value="Diario">Diario</option>
+                  <option value="Semanal">Semanal</option>
+                  <option value="Mensual">Mensual</option>
+                  <option value="Rara vez">Rara vez</option>
+                </select>
+              </div>
+
+              <!-- 9. Satisfacción -->
+              <div class="mb-3">
+                <label class="form-label">9. Nivel de satisfacción (1-5)</label>
+                <input type="number" class="form-control" id="satisfaccion" name="satisfaccion" min="1" max="5" required>
+              </div>
+
+              <!-- 10. Comentarios -->
+              <div class="mb-3">
+                <label for="comentarios" class="form-label">10. Comentarios adicionales</label>
+                <textarea class="form-control" id="comentarios" name="comentarios" rows="3"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Enviar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal resumen -->
+  <div class="modal fade" id="summaryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Resumen de respuestas</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="summaryContent"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="sendFormBtn" type="button" class="btn btn-primary">Confirmar y enviar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const form = document.getElementById('surveyForm');
+      const modal = new bootstrap.Modal(document.getElementById('summaryModal'));
+      const summaryContent = document.getElementById('summaryContent');
+      const sendBtn = document.getElementById('sendFormBtn');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          return;
+        }
+
+        // Construir resumen
+        const data = {
+          nombre: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          edad: document.getElementById('edad').value,
+          fecha: document.getElementById('fecha').value,
+          genero: document.getElementById('genero').value,
+          ciudad: document.getElementById('ciudad').value,
+          intereses: document.getElementById('intereses').value,
+          frecuencia: document.getElementById('frecuencia').value,
+          satisfaccion: document.getElementById('satisfaccion').value,
+          comentarios: document.getElementById('comentarios').value
+        };
+
+        summaryContent.innerHTML = `
+          <dl class="row">
+            <dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">${data.nombre}</dd>
+            <dt class="col-sm-4">Correo</dt><dd class="col-sm-8">${data.email}</dd>
+            <dt class="col-sm-4">Edad</dt><dd class="col-sm-8">${data.edad}</dd>
+            <dt class="col-sm-4">Fecha</dt><dd class="col-sm-8">${data.fecha}</dd>
+            <dt class="col-sm-4">Género</dt><dd class="col-sm-8">${data.genero}</dd>
+            <dt class="col-sm-4">Ciudad</dt><dd class="col-sm-8">${data.ciudad}</dd>
+            <dt class="col-sm-4">Intereses</dt><dd class="col-sm-8">${data.intereses}</dd>
+            <dt class="col-sm-4">Frecuencia</dt><dd class="col-sm-8">${data.frecuencia}</dd>
+            <dt class="col-sm-4">Satisfacción</dt><dd class="col-sm-8">${data.satisfaccion}</dd>
+            <dt class="col-sm-4">Comentarios</dt><dd class="col-sm-8">${data.comentarios}</dd>
+          </dl>
+        `;
+
+        modal.show();
+      });
+
+      // Enviar formulario cuando se confirma en modal
+      sendBtn.addEventListener('click', () => {
+        form.submit(); // Esto enviará a guardar.php
+      });
+    })();
+  </script>
+</body>
+</html>
